@@ -1,0 +1,69 @@
+name: Build Galaxy S23 (dm1q) UEFI
+
+on:
+  push:
+    branches: ["main"]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CLANGPDB_AARCH64_PREFIX: aarch64-linux-gnu-
+
+jobs:
+  build-dm1q:
+    name: Build Mu-dm1q.img (RELEASE)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          bash ./setup_env.sh -p apt
+
+      - name: Build dm1q UEFI (RELEASE)
+        run: python3 ./build_uefi.py -d dm1q -r RELEASE
+
+      - name: Verify Mu-dm1q.img and FV components
+        run: |
+          set -euo pipefail
+          test -f Mu-dm1q.img
+          size=$(stat -c%s Mu-dm1q.img)
+          echo "Mu-dm1q.img size: ${size} bytes"
+          test "$size" -gt 2000000
+          head -c 8 Mu-dm1q.img | grep -qx 'ANDROID!'
+          ffs_dir="Build/dm1qPkg/RELEASE_CLANGPDB/FV/Ffs"
+          test -d "${ffs_dir}/7E374E25-8E01-4FEE-87F2-390C23C606CDAcpiTables"
+          ls -d "${ffs_dir}"/*S23DisplayFixDxe*
+          ls -d "${ffs_dir}"/*S23Pcie0Dxe*
+          sha256sum Mu-dm1q.img | tee SHA256SUMS.txt
+
+      - name: Upload Mu-dm1q.img artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mu-dm1q
+          path: |
+            Mu-dm1q.img
+            SHA256SUMS.txt
+          compression-level: 9
+
+      - name: Publish GitHub Release on tag push
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          name: "Galaxy S23 (dm1q) Project Mu UEFI (${{ github.ref_name }})"
+          body: |
+            Prebuilt **Project Mu UEFI** Android boot image (`Mu-dm1q.img`, `header_version = 2`) for the **Samsung Galaxy S23 (`SM-S911B` / `dm1q`, `SM8550-AC`)**.
+
+            - Built cleanly on Ubuntu 24.04 from `Platforms/Samsung/dm1qPkg` + upstream `Project-Silicium/Device-Binaries` (`dm2q`) + `Project-Silicium/Silicium-ACPI`
+            - Includes `S23DisplayFixDxe` (`0xB8000000` AMOLED command-mode refresh), `S23Pcie0Dxe` (QCA6490 PCIe0 RC + ACPI SSDT), S23 `MemoryMapLib`, and `AcpiTables`
+            - Flash **strictly** to `sda25` (`/dev/block/by-name/boot`) — never write to `sdb` or `sde`
+            - Drivers & full install guides: https://github.com/MahanYTT/s23-windows-11
+          files: |
+            Mu-dm1q.img
+            SHA256SUMS.txt

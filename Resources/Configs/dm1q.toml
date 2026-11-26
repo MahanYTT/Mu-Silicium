@@ -1,0 +1,11 @@
+[boot_shim]
+requires_kernel_header = true
+[uefi_fd]
+base = 0xA7100000
+size = 0x300000
+[boot_image_kernel]
+kernel_compression = "gzip"
+append_dtb         = false
+[boot_image]
+dtb            = "Resources/DTBs/dm1q.dtb"
+header_version = 2
