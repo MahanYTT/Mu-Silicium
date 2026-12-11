@@ -177,6 +177,14 @@ ArmSmmuDetachAll (
     ArmSmmuGr0Write (&SmmuDevice, ARM_SMMU_GR0_SMR (i), Smr);
   }
 
+  // Switch skipped Context Banks (e.g. MDP CB0) from XBL DXE-Heap TTBR0
+  // translation (SCTLR.M=1) to Stage-1 Identity Pass-Through (SCTLR=0xE0, M=0)
+  // before ArmInvalidateTlb() and before SecMain reuses 0xBAB00000 (DXE Heap).
+  for (UINT32 j = 0; j < NumContextBanks; j++) {
+    ArmSmmuCbWrite (&SmmuDevice, ContextBank[j], 0x0, 0x000000E0);
+    ArmSmmuDisableContextBank (ContextBank[j]);
+  }
+
   // Invalidate TLB
   ArmInvalidateTlb ();
 
