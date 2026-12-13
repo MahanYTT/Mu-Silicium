@@ -4,7 +4,7 @@ Project Mu UEFI port for the **Samsung Galaxy S23** (`dm1q` — `SM-S911B`, `SM-
 
 ## Highlights
 
-- **Reuses upstream Qualcomm XBL DXEs directly:** `Platforms/Samsung/dm1qPkg/Include/{APRIORI,DXE,RAW}.inc` reference upstream `Project-Silicium/Device-Binaries` (`Binaries/dm2q/...`), which are byte-for-byte identical to `dm1q`.
+- **Reuses upstream Qualcomm XBL DXEs directly:** `Platforms/Samsung/dm1qPkg/Include/{APRIORI,DXE,RAW}.inc` reference upstream `Project-Silicium/Device-Binaries` (`Binaries/dm2q/...`), alongside genuine `dm1q` `SubPmicDxe.efi` (`dm1qPkg/Binaries/SamsungDxe/SubPmicDxe`, built without `S2DOS05` GPIO20/21 bit-bang).
 - **`S23DisplayFixDxe`:** Keeps the Samsung `S6E3FAC` command-mode AMOLED DSI panel refreshed during UEFI and Windows boot (`0xB8000000` framebuffer handoff).
 - **`S23Pcie0Dxe`:** Brings up PCIe0 RC (`0x01C00000`) for Qualcomm `QCA6490` Wi-Fi 6E and installs the `s23_pcie0_wlan` ACPI SSDT (`s23_pcie0_wlan.asl`).
 - **`MemoryMapLib`:** Exact Galaxy S23 (`S911BXXS8DYI3`) DDR & Gunyah/Windows reserve map (`0xA7100000` UEFI FD, `0xB8000000` Display Reserved, `0x89800000` PIL Reserved, PCIe0/DISP_CC/GPU_CC/MDSS MMIO windows).
