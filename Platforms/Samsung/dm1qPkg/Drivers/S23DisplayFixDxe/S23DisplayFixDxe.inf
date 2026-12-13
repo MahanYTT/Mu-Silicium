@@ -16,6 +16,7 @@
 
 [LibraryClasses]
   ArmLib
+  CacheMaintenanceLib
   DebugLib
   IoLib
   UefiBootServicesTableLib

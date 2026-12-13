@@ -53,7 +53,7 @@ APRIORI DXE {
   INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
 
   INF Binaries/dm2q/QcomPkg/Drivers/DDRInfoDxe/DDRInfoDxe.inf
-  INF Binaries/dm2q/QcomPkg/Drivers/SamsungDxe/SubPmicDxe/SubPmicDxe.inf
+  INF dm1qPkg/Binaries/SamsungDxe/SubPmicDxe/SubPmicDxe.inf
   INF Binaries/dm2q/QcomPkg/Drivers/SamsungDxe/CcicDxe/CcicDxe.inf
   INF Binaries/dm2q/QcomPkg/Drivers/SamsungDxe/RedriverDxe/RedriverDxe.inf
   INF Binaries/dm2q/QcomPkg/Drivers/SamsungDxe/MuicDxe/MuicDxe.inf
